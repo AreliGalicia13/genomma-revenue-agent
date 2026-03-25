@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genomma Lab · Revenue Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{--ink:#1a1a18;--ink2:#4a4a45;--ink3:#9a9a92;--ink4:#c8c8c0;--paper:#faf9f6;--paper2:#f2f1ec;--paper3:#e8e7e0;--line:#e0dfd8;--red:#c0392b;--redl:#fdf0ee;--amber:#b7590a;--amberl:#fdf4ec;--green:#1a6b3a;--greenl:#edf7f1;--blue:#1a4d8a;--bluel:#eef4fc;--fh:'Fraunces',Georgia,serif;--fb:'IBM Plex Sans',sans-serif;--fm:'IBM Plex Mono',monospace;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--paper);color:var(--ink);font-family:var(--fb);font-size:14px;line-height:1.6;overflow-x:hidden;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px;}
+.app{display:flex;height:100vh;}
+/* SIDEBAR */
+.sb{width:240px;flex-shrink:0;background:var(--ink);display:flex;flex-direction:column;overflow:hidden;}
+.sb-logo{padding:26px 22px 20px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-eyebrow{font-family:var(--fm);font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.3);text-transform:uppercase;margin-bottom:8px;}
+.sb-title{font-family:var(--fh);font-size:20px;font-weight:300;color:#fff;line-height:1.2;}
+.sb-title em{font-style:italic;color:#e8c4a0;}
+.sb-sub{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.25);margin-top:5px;}
+.sb-nav{padding:18px 12px;flex:1;}
+.sb-grouplbl{font-family:var(--fm);font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.22);text-transform:uppercase;padding:0 10px;margin-bottom:5px;margin-top:14px;}
+.sb-grouplbl:first-child{margin-top:0;}
+.nb{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:6px;border:none;background:transparent;color:rgba(255,255,255,.45);font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .15s;text-align:left;}
+.nb:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);}
+.nb.active{background:rgba(255,255,255,.1);color:#fff;}
+.ni{width:15px;height:15px;opacity:.55;flex-shrink:0;}
+.nb.active .ni{opacity:1;}
+.nchip{margin-left:auto;font-family:var(--fm);font-size:9px;padding:2px 6px;border-radius:3px;}
+.chip-r{background:rgba(192,57,43,.3);color:#f4a59a;}
+.chip-g{background:rgba(26,107,58,.3);color:#7ecf9a;}
+.sb-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.07);}
+.pulse-row{display:flex;align-items:center;gap:8px;}
+.pulse{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.pulse-txt{font-family:var(--fm);font-size:10px;color:rgba(255,255,255,.27);}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 30px;height:58px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0;}
+.breadcrumb{font-family:var(--fm);font-size:11px;color:var(--ink3);}
+.breadcrumb span{color:var(--ink);}
+.tbr{display:flex;gap:10px;}
+.btn{font-family:var(--fb);font-size:12px;padding:7px 16px;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;transition:all .15s;}
+.btn:hover{background:var(--paper2);color:var(--ink);}
+.btn-p{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+.btn-p:hover{background:#333;}
+.content{flex:1;overflow-y:auto;padding:28px 30px;}
+/* SECTIONS */
+.sec{display:none;}.sec.active{display:block;}
+.sec-hd{margin-bottom:24px;}
+.sec-title{font-family:var(--fh);font-size:26px;font-weight:300;line-height:1.2;}
+.sec-title em{font-style:italic;color:var(--ink3);}
+.sec-desc{font-size:12px;color:var(--ink3);margin-top:5px;font-family:var(--fm);}
+/* KPI STRIP */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:24px;}
+.kpi{background:var(--paper);padding:18px 20px;}
+.kpi-l{font-family:var(--fm);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px;}
+.kpi-v{font-family:var(--fh);font-size:26px;font-weight:300;line-height:1;}
+.kpi-v.r{color:var(--red)}.kpi-v.g{color:var(--green)}.kpi-v.a{color:var(--amber)}.kpi-v.b{color:var(--blue)}
+.kpi-d{font-family:var(--fm);font-size:11px;color:var(--ink3);margin-top:4px;}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.g65{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px;}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:20px 22px;}
+.card-t{font-family:var(--fh);font-size:15px;font-weight:400;margin-bottom:3px;}
+.card-s{font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:16px;}
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{font-family:var(--fm);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;font-weight:400;}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:var(--paper2);}
+.tbl td.s{color:var(--ink);font-weight:500;}
+/* BADGES */
+.tag{display:inline-block;font-family:var(--fm);font-size:10px;padding:2px 8px;border-radius:3px;letter-spacing:.03em;}
+.tr{background:var(--redl);color:var(--red)}.ta{background:var(--amberl);color:var(--amber)}.tg{background:var(--greenl);color:var(--green)}.tb{background:var(--bluel);color:var(--blue)}
+/* SKU CARDS */
+.sku-card{border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:12px;transition:box-shadow .15s;}
+.sku-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.sku-card.crit{border-left:3px solid var(--red);}
+.sku-card.warn{border-left:3px solid var(--amber);}
+.sku-card.ok{border-left:3px solid var(--green);}
+.sku-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.sku-nm{font-family:var(--fh);font-size:15px;font-weight:400;}
+.sku-ct{font-family:var(--fm);font-size:10px;color:var(--ink3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
+.sku-m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;}
+.sku-mi{background:var(--paper2);border-radius:5px;padding:9px 11px;}
+.sku-mk{font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.sku-mv{font-family:var(--fh);font-size:17px;font-weight:300;}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.score-lbl{font-family:var(--fm);font-size:10px;color:var(--ink3);width:110px;}
+.score-trk{flex:1;height:4px;background:var(--paper3);border-radius:2px;overflow:hidden;}
+.score-f{height:100%;border-radius:2px;}
+.score-val{font-family:var(--fm);font-size:11px;font-weight:500;min-width:28px;text-align:right;}
+.sku-rat{font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:10px;border-left:2px solid var(--line);padding-left:10px;}
+.sku-rat strong{color:var(--ink);}
+.act-tags{display:flex;gap:5px;flex-wrap:wrap;}
+.atag{font-family:var(--fm);font-size:10px;padding:3px 9px;border-radius:4px;border:1px solid var(--line);color:var(--ink2);background:var(--paper);}
+/* INV BARS */
+.inv-row{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.inv-lbl{font-size:11px;color:var(--ink2);width:200px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.inv-trk{flex:1;height:7px;background:var(--paper3);border-radius:4px;overflow:hidden;}
+.inv-f{height:100%;border-radius:4px;}
+.inv-val{font-family:var(--fm);font-size:11px;min-width:52px;text-align:right;}
+/* PROMO ROWS */
+.pr-hdr{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;}
+.pr-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;align-items:center;}
+.pr-row:last-child{border-bottom:none;}
+.roi-trk{height:3px;background:var(--paper3);border-radius:2px;margin-top:3px;overflow:hidden;}
+.roi-f{height:100%;border-radius:2px;}
+/* SIM */
+.sl-row{display:flex;align-items:center;gap:12px;margin-bottom:13px;}
+.sl-lbl{font-size:12px;color:var(--ink2);width:175px;flex-shrink:0;}
+.sl-row input[type=range]{flex:1;accent-color:var(--ink);}
+.sl-val{font-family:var(--fm);font-size:12px;color:var(--ink);font-weight:500;min-width:52px;text-align:right;}
+.sim-box{background:var(--paper2);border-radius:8px;padding:18px;margin-top:14px;}
+.sim-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px;}
+.sk-kpi .sk{font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;margin-bottom:3px;}
+.sk-kpi .sv{font-family:var(--fh);font-size:20px;font-weight:300;}
+.sv.up{color:var(--green)}.sv.dn{color:var(--red)}
+.sc-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+.sc-pill{font-family:var(--fm);font-size:11px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;transition:all .15s;}
+.sc-pill:hover{border-color:var(--ink3);color:var(--ink);}
+.sc-pill.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+/* RECS */
+.rec-item{display:flex;align-items:flex-start;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);}
+.rec-item:last-child{border-bottom:none;}
+.rec-num{font-family:var(--fh);font-size:30px;font-weight:300;color:var(--ink4);line-height:1;flex-shrink:0;width:34px;}
+.rec-body{flex:1;}
+.rec-sku{font-family:var(--fh);font-size:14px;font-weight:400;margin-bottom:3px;}
+.rec-det{font-size:12px;color:var(--ink2);line-height:1.6;}
+.rec-meta{display:flex;gap:6px;align-items:center;margin-top:7px;}
+.rec-right{text-align:right;flex-shrink:0;}
+.rec-impact{font-family:var(--fh);font-size:17px;font-weight:300;}
+/* AGENT */
+.agent-wrap{display:flex;flex-direction:column;height:calc(100vh - 122px);}
+.agent-ctx{background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:16px;display:flex;gap:18px;flex-wrap:wrap;}
+.ctx-it{font-family:var(--fm);font-size:11px;color:var(--ink3);}
+.ctx-it strong{color:var(--ink);}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-bottom:6px;}
+.msg{display:flex;gap:12px;}.msg.usr{flex-direction:row-reverse;}
+.av{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:10px;flex-shrink:0;}
+.av.ag{background:var(--ink);color:var(--paper);}
+.av.us{background:var(--paper3);color:var(--ink2);border:1px solid var(--line);}
+.bubble{max-width:72%;background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:11px 15px;font-size:13px;line-height:1.65;color:var(--ink2);}
+.msg.usr .bubble{background:var(--ink);color:rgba(255,255,255,.82);border-color:var(--ink);}
+.bubble strong{color:var(--ink);font-weight:500;}
+.msg.usr .bubble strong{color:#fff;}
+.ins{background:var(--paper);border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:4px;padding:7px 11px;margin:7px 0;font-family:var(--fm);font-size:11px;color:var(--ink2);}
+.ins.crit{border-left-color:var(--red);}
+.ins.good{border-left-color:var(--green);}
+.chat-ia{display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--line);margin-top:14px;flex-shrink:0;}
+.chat-in{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 15px;font-family:var(--fb);font-size:13px;color:var(--ink);resize:none;outline:none;transition:border-color .15s;}
+.chat-in:focus{border-color:var(--ink3);}
+.chat-send{padding:10px 20px;background:var(--ink);color:var(--paper);border:none;border-radius:8px;font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .15s;}
+.chat-send:hover{background:#333;}
+.chat-send:disabled{opacity:.45;cursor:not-allowed;}
+.qqs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.qq{font-family:var(--fm);font-size:11px;padding:5px 10px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s;}
+.qq:hover{border-color:var(--ink3);color:var(--ink);background:var(--paper2);}
+.tdots{display:inline-flex;gap:3px;align-items:center;padding:3px 0;}
+.tdots span{width:5px;height:5px;border-radius:50%;background:var(--ink3);animation:td 1.2s infinite;}
+.tdots span:nth-child(2){animation-delay:.2s}.tdots span:nth-child(3){animation-delay:.4s}
+@keyframes td{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.leg{display:flex;gap:14px;margin-top:9px;font-family:var(--fm);font-size:11px;color:var(--ink3);flex-wrap:wrap;}
+.leg span{display:flex;align-items:center;gap:4px;}
+.lsq{width:9px;height:9px;border-radius:2px;display:inline-block;}
+.lln{width:13px;height:3px;border-radius:2px;display:inline-block;}
+.prod-hdr{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:8px;font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding:0 0 8px;border-bottom:1px solid var(--line);}
+.prod-row{display:grid;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;align-items:center;}
+.prod-row:last-child{border-bottom:none;}
+.fade-in{animation:fi .2s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.sb{display:none;}.kpis{grid-template-columns:repeat(2,1fr);}.g2,.g65{grid-template-columns:1fr;}.sku-m{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sb">
+  <div class="sb-logo">
+    <div class="sb-eyebrow">Revenue Intelligence</div>
+    <div class="sb-title">Genomma <em>Lab</em></div>
+    <div class="sb-sub">// datos reales · 2025-2026</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-grouplbl">Análisis</div>
+    <button class="nb active" onclick="goTo('dashboard')"><svg class="ni" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>Dashboard</button>
+    <button class="nb" onclick="goTo('skus')"><svg class="ni" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><line x1="8" y1="5" x2="8" y2="8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>SKUs en riesgo<span class="nchip chip-r" id="chip-dest">150</span></button>
+    <button class="nb" onclick="goTo('inv')"><svg class="ni" viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><line x1="1" y1="7.5" x2="15" y2="7.5" stroke="currentColor" stroke-width="1"/></svg>Inventario</button>
+    <button class="nb" onclick="goTo('promo')"><svg class="ni" viewBox="0 0 16 16" fill="none"><polyline points="1,12 5,7 8,9.5 11,4 15,6" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>Promos (dummies)</button>
+    <div class="sb-grouplbl">Decisiones</div>
+    <button class="nb" onclick="goTo('sim')"><svg class="ni" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.2"/><line x1="8" y1="3.5" x2="8" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="8" y1="8" x2="11.5" y2="9.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Simulador</button>
+    <button class="nb" onclick="goTo('recs')"><svg class="ni" viewBox="0 0 16 16" fill="none"><polyline points="2,8.5 6,12.5 14,4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Recomendaciones<span class="nchip chip-r">8</span></button>
+    <div class="sb-grouplbl">Agente</div>
+    <button class="nb" onclick="goTo('agente')"><svg class="ni" viewBox="0 0 16 16" fill="none"><path d="M3 12C3 9.8 5 8.5 8 8.5s5 1.3 5 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/></svg>Consultar agente IA<span class="nchip chip-g">live</span></button>
+  </div>
+  <div class="sb-foot"><div class="pulse-row"><div class="pulse"></div><div class="pulse-txt">549k registros · 2025-2026 · sem 1-12</div></div></div>
+</nav>
+
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb" id="bc">Genomma Lab / <span>Dashboard</span></div>
+    <div class="tbr">
+      <button class="btn" onclick="goTo('agente')">Consultar agente →</button>
+    </div>
+  </div>
+  <div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="s-dashboard" class="sec active fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">Vista general <em>del portafolio</em></div>
+      <div class="sec-desc">2026 · Semanas 1–12 · 549k registros · 64 marcas · 20 clientes · datos reales</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Sellout acumulado</div><div class="kpi-v b">$1,009M</div><div class="kpi-d">sem 1–12 · 2026</div></div>
+      <div class="kpi"><div class="kpi-l">Inventario valorizado</div><div class="kpi-v a">$12,351M</div><div class="kpi-d">SKUs con sellout &gt;$500k</div></div>
+      <div class="kpi"><div class="kpi-l">Brecha sellin/sellout</div><div class="kpi-v g">−17.3%</div><div class="kpi-d">sellout supera al sellin</div></div>
+      <div class="kpi"><div class="kpi-l">SKUs en riesgo</div><div class="kpi-v r">150</div><div class="kpi-d">cobertura &gt;90 días</div></div>
+    </div>
+    <div class="g65">
+      <div class="card">
+        <div class="card-t">Sellout vs Sellin semanal</div>
+        <div class="card-s">Semanas 1–12 · 2026 · $M</div>
+        <div style="position:relative;height:200px"><canvas id="cMain"></canvas></div>
+        <div class="leg"><span><span class="lln" style="background:#1a4d8a"></span>Sellout</span><span><span class="lln" style="background:#1a6b3a"></span>Sellin</span></div>
+      </div>
+      <div class="card">
+        <div class="card-t">Estado del portafolio</div>
+        <div class="card-s">312 SKUs con sellout &gt;$500k</div>
+        <div style="position:relative;height:160px"><canvas id="cDona"></canvas></div>
+        <div class="leg" style="margin-top:12px"><span><span class="lsq" style="background:#1a6b3a"></span>Sanos 24%</span><span><span class="lsq" style="background:#b7590a"></span>Riesgo 28%</span><span><span class="lsq" style="background:#c0392b"></span>Críticos 48%</span></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-t">Sellout por cliente</div>
+        <div class="card-s">Top 8 clientes · $M</div>
+        <div style="position:relative;height:190px"><canvas id="cCli"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-t">Sellout por marca</div>
+        <div class="card-s">Top 10 marcas · $M</div>
+        <div style="position:relative;height:190px"><canvas id="cBrand"></canvas></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">Top SKUs por sellout 2026</div>
+      <div class="card-s">Con indicadores de riesgo</div>
+      <table class="tbl" id="tblMain"></table>
+    </div>
+  </div>
+
+  <!-- SKUS EN RIESGO -->
+  <div id="s-skus" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">SKUs que <em>destruyen valor</em></div>
+      <div class="sec-desc">Score compuesto: días cobertura + bajo sellout + brecha sellin/sellout · datos reales 2026</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Críticos (&gt;90 días)</div><div class="kpi-v r">150</div><div class="kpi-d">acción urgente</div></div>
+      <div class="kpi"><div class="kpi-l">En riesgo (60–90d)</div><div class="kpi-v a">86</div><div class="kpi-d">vigilancia activa</div></div>
+      <div class="kpi"><div class="kpi-l">Sanos (&lt;60d)</div><div class="kpi-v g">76</div><div class="kpi-d">escalar inversión</div></div>
+      <div class="kpi"><div class="kpi-l">Inv. en críticos</div><div class="kpi-v r">~$8,200M</div><div class="kpi-d">capital en riesgo</div></div>
+    </div>
+    <div id="destCards"></div>
+    <div style="margin:20px 0 8px"><span class="tag ta" style="font-size:11px">En riesgo (60–90 días)</span></div>
+    <div id="riskCards"></div>
+    <div style="margin:20px 0 8px"><span class="tag tg" style="font-size:11px">SKUs sanos — escalar</span></div>
+    <div id="okCards"></div>
+  </div>
+
+  <!-- INVENTARIO -->
+  <div id="s-inv" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">Inventario <em>y producción</em></div>
+      <div class="sec-desc">Cobertura real · brecha sellin/sellout · plan de producción ajustado</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Inventario total SKUs</div><div class="kpi-v a">$12,351M</div><div class="kpi-d">SKUs con sellout &gt;$500k</div></div>
+      <div class="kpi"><div class="kpi-l">Brecha global</div><div class="kpi-v g">−17.3%</div><div class="kpi-d">sellout supera al sellin</div></div>
+      <div class="kpi"><div class="kpi-l">SKUs &gt;90 días cob.</div><div class="kpi-v r">150</div><div class="kpi-d">sobreinventario severo</div></div>
+      <div class="kpi"><div class="kpi-l">SKUs &lt;30 días cob.</div><div class="kpi-v a">22</div><div class="kpi-d">riesgo de desabasto</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-t">Cobertura top SKUs (días)</div>
+        <div class="card-s">Datos reales 2026</div>
+        <div id="invBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-t">Sellout vs Sellin semanal</div>
+        <div class="card-s">$M · semanas 1–12</div>
+        <div style="position:relative;height:220px"><canvas id="cInv"></canvas></div>
+        <div class="leg"><span><span class="lsq" style="background:rgba(26,77,138,.6)"></span>Sellout</span><span><span class="lsq" style="background:rgba(26,107,58,.6)"></span>Sellin</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-t">Plan de producción recomendado</div>
+      <div class="card-s">Basado en cobertura actual vs demanda semanal promedio</div>
+      <div class="prod-hdr"><span>SKU</span><span>Días cob. actual</span><span>Venta/sem $M</span><span>Inv. actual $M</span><span>Recomendación</span></div>
+      <div id="prodRows"></div>
+    </div>
+  </div>
+
+  <!-- PROMOS (DUMMIES) -->
+  <div id="s-promo" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">ROI de <em>promociones</em></div>
+      <div class="sec-desc">Datos simulados — no hay datos de promociones en los archivos · agregar para activar este módulo</div>
+    </div>
+    <div style="background:var(--amberl);border:1px solid var(--amber);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:var(--amber);font-family:var(--fm);">
+      ⚠ Módulo con datos dummy — los archivos CSV no incluyen información de promociones. Para activarlo, sube un archivo con: SKU, Cliente, Fecha inicio/fin, Mecanismo, Inversión, Sellout durante promo.
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Inversión trade (dummy)</div><div class="kpi-v b">$38M</div><div class="kpi-d">estimado 6 meses</div></div>
+      <div class="kpi"><div class="kpi-l">ROI promedio (dummy)</div><div class="kpi-v a">1.8×</div><div class="kpi-d">portafolio total</div></div>
+      <div class="kpi"><div class="kpi-l">Mejor mecánica (dummy)</div><div class="kpi-v g">3.6×</div><div class="kpi-d">2×1 Nadro TUKOL</div></div>
+      <div class="kpi"><div class="kpi-l">Promos ROI &lt;1 (dummy)</div><div class="kpi-v r">4</div><div class="kpi-d">revisar o cancelar</div></div>
+    </div>
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-t">Evaluación de promociones (datos dummy)</div>
+      <div class="card-s">Basados en marcas reales del portafolio</div>
+      <div class="pr-hdr"><span>Promoción</span><span>Inversión</span><span>Incremental</span><span>ROI</span><span>Estado</span></div>
+      <div class="pr-row"><span class="s">TUKOL 2×1 Nadro</span><span>$3.2M</span><span style="color:var(--green)">$11.5M</span><span><b style="color:var(--green)">3.6×</b><div class="roi-trk"><div class="roi-f" style="width:100%;background:var(--green)"></div></div></span><span><span class="tag tg">Positivo</span></span></div>
+      <div class="pr-row"><span class="s">XL-3 precio especial Walmart</span><span>$4.8M</span><span style="color:var(--green)">$13.4M</span><span><b style="color:var(--green)">2.8×</b><div class="roi-trk"><div class="roi-f" style="width:78%;background:var(--green)"></div></div></span><span><span class="tag tg">Positivo</span></span></div>
+      <div class="pr-row"><span class="s">SUEROX exhibidor OXXO</span><span>$5.1M</span><span style="color:var(--amber)">$7.1M</span><span><b style="color:var(--amber)">1.4×</b><div class="roi-trk"><div class="roi-f" style="width:39%;background:var(--amber)"></div></div></span><span><span class="tag ta">Marginal</span></span></div>
+      <div class="pr-row"><span class="s">NOVAMIL gift set HEB</span><span>$2.9M</span><span style="color:var(--amber)">$3.8M</span><span><b style="color:var(--amber)">1.3×</b><div class="roi-trk"><div class="roi-f" style="width:36%;background:var(--amber)"></div></div></span><span><span class="tag ta">Marginal</span></span></div>
+      <div class="pr-row"><span class="s">CICATRICURE 2do -50% Soriana</span><span>$3.4M</span><span style="color:var(--red)">$2.7M</span><span><b style="color:var(--red)">0.8×</b><div class="roi-trk"><div class="roi-f" style="width:22%;background:var(--red)"></div></div></span><span><span class="tag tr">Negativo</span></span></div>
+      <div class="pr-row"><span class="s">ALLIVIAX exhibidor Benavides</span><span>$1.8M</span><span style="color:var(--red)">$1.1M</span><span><b style="color:var(--red)">0.6×</b><div class="roi-trk"><div class="roi-f" style="width:17%;background:var(--red)"></div></div></span><span><span class="tag tr">Negativo</span></span></div>
+    </div>
+    <div class="g2">
+      <div class="card"><div class="card-t">ROI por canal (dummy)</div><div class="card-s">Promedio estimado</div><div style="position:relative;height:180px"><canvas id="cCanal"></canvas></div></div>
+      <div class="card"><div class="card-t">ROI por mecánica (dummy)</div><div class="card-s">Efectividad por tipo</div><div style="position:relative;height:180px"><canvas id="cMec"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR -->
+  <div id="s-sim" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">Simulador de <em>decisiones</em></div>
+      <div class="sec-desc">Base: sellout real $1,009M · sem 1–12 · 2026 · ajusta parámetros y ve el impacto</div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-t">Configurar escenario</div>
+        <div class="card-s">Parámetros de decisión</div>
+        <div class="sc-pills">
+          <button class="sc-pill active" onclick="loadSc('custom',this)">Personalizado</button>
+          <button class="sc-pill" onclick="loadSc('agresivo',this)">Agresivo</button>
+          <button class="sc-pill" onclick="loadSc('conservador',this)">Conservador</button>
+          <button class="sc-pill" onclick="loadSc('disc',this)">Reducir SKUs críticos</button>
+        </div>
+        <div class="sl-row"><label class="sl-lbl">Inversión promocional ($M)</label><input type="range" min="1" max="60" step="1" value="15" id="sI" oninput="upSim()"><span class="sl-val" id="sIV">$15M</span></div>
+        <div class="sl-row"><label class="sl-lbl">Descuento al canal (%)</label><input type="range" min="0" max="40" step="1" value="12" id="sD" oninput="upSim()"><span class="sl-val" id="sDV">12%</span></div>
+        <div class="sl-row"><label class="sl-lbl">Reducción inv. críticos (%)</label><input type="range" min="0" max="60" step="5" value="20" id="sR" oninput="upSim()"><span class="sl-val" id="sRV">20%</span></div>
+        <div class="sl-row"><label class="sl-lbl">Precio promedio (índice)</label><input type="range" min="85" max="115" step="1" value="100" id="sPr" oninput="upSim()"><span class="sl-val" id="sPrV">100</span></div>
+        <div class="sl-row"><label class="sl-lbl">Elasticidad precio</label><input type="range" min="0.5" max="3.0" step="0.1" value="1.4" id="sE" oninput="upSim()"><span class="sl-val" id="sEV">1.4</span></div>
+      </div>
+      <div class="card">
+        <div class="card-t">Resultado proyectado — 12 semanas</div>
+        <div class="card-s">Base: $1,009M sellout real · horizonte siguiente período</div>
+        <div class="sim-box">
+          <div style="font-family:var(--fm);font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">vs. base real actual</div>
+          <div class="sim-g">
+            <div class="sk-kpi"><div class="sk">Sellout proy.</div><div class="sv" id="sRev">$1,081M</div></div>
+            <div class="sk-kpi"><div class="sk">Δ vs base</div><div class="sv up" id="sDelta">+$72M</div></div>
+            <div class="sk-kpi"><div class="sk">ROI promo</div><div class="sv" id="sROI">4.8×</div></div>
+            <div class="sk-kpi"><div class="sk">Inv. liberado</div><div class="sv up" id="sInvLib">$2,470M</div></div>
+            <div class="sk-kpi"><div class="sk">SKUs críticos</div><div class="sv" id="sSkuC">120</div></div>
+            <div class="sk-kpi"><div class="sk">Valor creado</div><div class="sv up" id="sVal">+$57M</div></div>
+          </div>
+        </div>
+        <div style="position:relative;height:150px;margin-top:16px"><canvas id="cSim"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOMENDACIONES -->
+  <div id="s-recs" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">Plan de <em>acción</em></div>
+      <div class="sec-desc">Decisiones priorizadas basadas en datos reales · ordenadas por impacto financiero</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-l">Acciones inmediatas</div><div class="kpi-v r">8</div><div class="kpi-d">datos reales confirman urgencia</div></div>
+      <div class="kpi"><div class="kpi-l">Inventario en riesgo</div><div class="kpi-v r">~$8,200M</div><div class="kpi-d">en SKUs críticos &gt;90d</div></div>
+      <div class="kpi"><div class="kpi-l">SKUs a revisar</div><div class="kpi-v a">150</div><div class="kpi-d">cobertura &gt;90 días</div></div>
+      <div class="kpi"><div class="kpi-l">Oportunidad en sanos</div><div class="kpi-v g">76 SKUs</div><div class="kpi-d">escalar inversión y producción</div></div>
+    </div>
+    <div class="card" id="recsCard"></div>
+  </div>
+
+  <!-- AGENTE IA -->
+  <div id="s-agente" class="sec fade-in">
+    <div class="sec-hd">
+      <div class="sec-title">Agente <em>de IA</em></div>
+      <div class="sec-desc">Respaldado por Claude · contexto real del portafolio Genomma Lab 2026</div>
+    </div>
+    <div class="agent-wrap">
+      <div class="agent-ctx">
+        <div class="ctx-it">Sellout: <strong>$1,009M</strong></div>
+        <div class="ctx-it">Inventario: <strong>$12,351M</strong></div>
+        <div class="ctx-it">SKUs críticos: <strong style="color:var(--red)">150</strong></div>
+        <div class="ctx-it">En riesgo: <strong style="color:var(--amber)">86</strong></div>
+        <div class="ctx-it">Sanos: <strong style="color:var(--green)">76</strong></div>
+        <div class="ctx-it">Brecha: <strong style="color:var(--green)">−17.3%</strong></div>
+        <div class="ctx-it">Período: <strong>2026 S1–S12</strong></div>
+      </div>
+      <div class="qqs">
+        <button class="qq" onclick="sendQ('¿Qué SKUs debería descontinuar primero según los datos reales?')">¿Qué descontinuar?</button>
+        <button class="qq" onclick="sendQ('¿A qué clientes debería venderle más y con qué marcas?')">¿A quién vender?</button>
+        <button class="qq" onclick="sendQ('¿Cómo reduzco el inventario de los SKUs críticos?')">Reducir inventario</button>
+        <button class="qq" onclick="sendQ('¿Qué marcas tienen mejor rotación y debo escalar?')">Escalar marcas</button>
+        <button class="qq" onclick="sendQ('¿Cuánto debería producir el próximo período?')">Plan producción</button>
+      </div>
+      <div class="chat-msgs" id="chatMsgs">
+        <div class="msg">
+          <div class="av ag">GL</div>
+          <div class="bubble">
+            Hola. Soy el agente de Revenue Intelligence de <strong>Genomma Lab</strong>, alimentado con tus datos reales de 2026 (semanas 1–12).<br><br>
+            <div class="ins crit">150 SKUs con cobertura &gt;90 días — inventario en riesgo: ~$8,200M</div>
+            <div class="ins">Top marcas por sellout: SUEROX $110M · XL-3 $94M · NOVAMIL $89M · TUKOL $76M</div>
+            <div class="ins" style="border-left-color:var(--green)">Brecha sellin/sellout global: −17.3% (sellout supera al sellin — señal positiva de demanda)</div>
+            ¿Qué decisión quieres tomar hoy?
+          </div>
+        </div>
+      </div>
+      <div class="chat-ia">
+        <textarea class="chat-in" id="chatIn" rows="2" placeholder="Pregunta sobre qué producir, a quién vender, qué descontinuar, cómo reducir inventario..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doSend()}"></textarea>
+        <button class="chat-send" id="sendBtn" onclick="doSend()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── DATA (computed from real CSVs) ──
+const D = {
+  weekly:{
+    labels:["S1","S2","S3","S4","S5","S6","S7","S8","S9","S10","S11","S12"],
+    sellout:[90.6,90.6,90.5,80.4,99.8,85.3,79.4,80.6,82.4,78.2,76.0,75.6],
+    sellin:[7.3,63.0,51.6,60.7,20.1,109.1,50.4,56.5,22.8,138.7,78.4,176.3]
+  },
+  clients:{
+    labels:["Nadro","Wal-Mart","Farmacias\nAhorro","OXXO","Soriana","Chedraui","Benavides","Sam's"],
+    values:[215.7,230.9,116.5,76.9,70.1,63.1,49.5,43.1]
+  },
+  brands:{
+    labels:["SUEROX","XL-3","TUKOL","NOVAMIL","NIKZON","CICATRICURE","NEXT","MEDICASP","TIO NACHO","SILKAMEDIC"],
+    values:[110.2,94.1,75.6,88.5,36.6,29.4,27.4,21.8,19.6,17.8]
+  },
+  destructores:[
+    {producto:"CICATRICURE PORCELANA SERUM PEELING FACIAL",marca:"CICATRICURE",dscore:98.9,dias_cob:413,brecha_pct:54.2,inv_M:35.3,venta_M:0.6,rotacion:0.002},
+    {producto:"CICATRICURE CREMA ANTIMANCHAS 50 GR",marca:"CICATRICURE",dscore:96.0,dias_cob:306,brecha_pct:46.6,inv_M:58.0,venta_M:1.3,rotacion:0.003},
+    {producto:"CICATRICURE CONTORNO OJOS",marca:"CICATRICURE",dscore:88.4,dias_cob:241,brecha_pct:37.9,inv_M:36.8,venta_M:1.1,rotacion:0.004},
+    {producto:"CICATRICURE PORCELANA FPS 50",marca:"CICATRICURE",dscore:87.8,dias_cob:306,brecha_pct:31.5,inv_M:26.4,venta_M:0.6,rotacion:0.003},
+    {producto:"SUEROX ADULTO 8IONES COCO PIÑA 630 ML",marca:"SUEROX",dscore:87.3,dias_cob:184,brecha_pct:168.0,inv_M:16.4,venta_M:0.7,rotacion:0.005},
+    {producto:"CICATRICURE SERUM ANTIARRUGAS",marca:"CICATRICURE",dscore:85.1,dias_cob:293,brecha_pct:27.2,inv_M:34.0,venta_M:0.8,rotacion:0.003},
+    {producto:"NASALUB MAX SPRAY AGUA DE MAR 100 ML",marca:"NASALUB",dscore:80.8,dias_cob:153,brecha_pct:48.6,inv_M:29.2,venta_M:1.4,rotacion:0.007},
+    {producto:"CONDONES M COSQUILLUDO 3 CONDONES 2 UN",marca:"CONDON M",dscore:77.9,dias_cob:126,brecha_pct:69.1,inv_M:22.6,venta_M:1.3,rotacion:0.008},
+  ],
+  enRiesgo:[
+    {producto:"XL-3 XTRA ANTIGRIPAL CAJA CON 12 CAPSULAS",marca:"XL-3",dscore:65.2,dias_cob:89,brecha_pct:12.1,inv_M:496.3,venta_M:36.8},
+    {producto:"BIO ELECTRO 24 TABLETAS",marca:"BIO",dscore:62.8,dias_cob:80,brecha_pct:8.4,inv_M:371.7,venta_M:31.7},
+    {producto:"NIKZON 90 TABLETAS",marca:"NIKZON",dscore:61.1,dias_cob:92,brecha_pct:5.2,inv_M:199.6,venta_M:15.1},
+    {producto:"NOVAMIL AE1 ENVASE 800G",marca:"NOVAMIL",dscore:58.4,dias_cob:80,brecha_pct:14.3,inv_M:141.1,venta_M:12.1},
+    {producto:"TUKOL-D JARABE ADULTO MIEL 120 ML",marca:"TUKOL",dscore:57.2,dias_cob:74,brecha_pct:11.8,inv_M:152.2,venta_M:14.8},
+    {producto:"UNESIA UNGÜENTO ANTIMICÓTICO 20GR",marca:"UNESIA",dscore:54.1,dias_cob:77,brecha_pct:9.6,inv_M:108.5,venta_M:9.6},
+  ],
+  sanos:[
+    {producto:"TUKOL-D JARABE ADULTO 125ML",marca:"TUKOL",dias_cob:37,venta_M:23.5,rotacion:0.188},
+    {producto:"TUKOL-D JARABE ADULTO 0% AZUCAR 120ML",marca:"TUKOL",dias_cob:43,venta_M:8.9,rotacion:0.161},
+    {producto:"TIO NACHO SH SUSTENTABLE HERB MIL GLB 950ML",marca:"TIO NACHO",dias_cob:37,venta_M:7.2,rotacion:0.187},
+    {producto:"XL-3 XTRA ANTIGRIPAL 12 CAPS",marca:"XL-3",dias_cob:25,venta_M:6.1,rotacion:0.275},
+    {producto:"MEDICASP SHAMPOO 400 ML",marca:"MEDICASP",dias_cob:38,venta_M:5.3,rotacion:0.184},
+    {producto:"VANART CLASICO ACONDICIONADOR",marca:"VANART",dias_cob:37,venta_M:5.2,rotacion:0.192},
+    {producto:"TEATRICAL EFECTO PIEL COREANA",marca:"TEATRICAL",dias_cob:25,venta_M:4.8,rotacion:0.283},
+    {producto:"TIO NACHO SHAMPOO HENNA 950 ML",marca:"TIO NACHO",dias_cob:42,venta_M:5.3,rotacion:0.168},
+  ],
+  topSkus:[
+    {producto:"XL-3 XTRA ANTIGRIPAL 12 CAPSULAS",marca:"XL-3",venta_M:36.8,dias_cob:89,brecha_pct:12.1,rotacion:0.079,estado:"riesgo"},
+    {producto:"BIO ELECTRO 24 TABLETAS",marca:"BIO",venta_M:31.7,dias_cob:80,brecha_pct:8.4,rotacion:0.088,estado:"riesgo"},
+    {producto:"XL-3 VR CAJA CON 24 TABLETAS",marca:"XL-3",venta_M:30.9,dias_cob:48,brecha_pct:6.2,rotacion:0.146,estado:"sano"},
+    {producto:"TUKOL-D JARABE ADULTO 125ML",marca:"TUKOL",venta_M:23.5,dias_cob:37,brecha_pct:3.1,rotacion:0.188,estado:"sano"},
+    {producto:"XL-3 XTRA ANTIGRIPAL CAJA 12 CAP",marca:"XL-3",venta_M:23.3,dias_cob:57,brecha_pct:9.8,rotacion:0.123,estado:"riesgo"},
+    {producto:"NOVAMIL RICE 400G",marca:"NOVAMIL",venta_M:22.9,dias_cob:57,brecha_pct:11.2,rotacion:0.123,estado:"riesgo"},
+    {producto:"NEXT MINI 10 TABLETAS",marca:"NEXT",venta_M:21.4,dias_cob:108,brecha_pct:22.4,rotacion:0.065,estado:"critico"},
+    {producto:"NIKZON 40 TABLETAS",marca:"NIKZON",venta_M:19.0,dias_cob:75,brecha_pct:7.9,rotacion:0.094,estado:"riesgo"},
+    {producto:"NIKZON 90 TABLETAS",marca:"NIKZON",venta_M:15.1,dias_cob:92,brecha_pct:5.2,rotacion:0.076,estado:"critico"},
+    {producto:"TUKOL-D JARABE ADULTO MIEL 120 ML",marca:"TUKOL",venta_M:14.8,dias_cob:74,brecha_pct:11.8,rotacion:0.095,estado:"riesgo"},
+    {producto:"MEDICASP SHAMPOO 130ML",marca:"MEDICASP",venta_M:13.4,dias_cob:60,brecha_pct:4.1,rotacion:0.117,estado:"sano"},
+    {producto:"SUEROX 8IONES FRESA KIWI 630 ML",marca:"SUEROX",venta_M:12.6,dias_cob:62,brecha_pct:8.3,rotacion:0.113,estado:"riesgo"},
+  ],
+  invBars:[
+    {n:"CICATRICURE PORCELANA SERUM",d:413},
+    {n:"CICATRICURE CREMA ANTIMANCHAS",d:306},
+    {n:"TUKOL HEDERA JARABE 120ML",d:202},
+    {n:"ALLIVIAX 10 TAB",d:180},
+    {n:"TUKOL INFANTIL 125ML",d:133},
+    {n:"NEXT FWD 24 TABLETAS",d:107},
+    {n:"NEXT MINI 10 TABLETAS",d:108},
+    {n:"XL-3 XTRA 12 CAPSULAS",d:89},
+    {n:"TUKOL-D ADULTO 125ML",d:37},
+    {n:"TIO NACHO HERB 950ML",d:37},
+  ],
+  prodRows:[
+    {sku:"NEXT MINI 10 TABLETAS",dias:108,venta_sem:1.8,inv_M:347.6,rec:"Reducir corrida 60%",color:"r"},
+    {sku:"XL-3 XTRA ANTIGRIPAL 12 CAP",dias:89,venta_sem:3.1,inv_M:496.3,rec:"Reducir corrida 40%",color:"a"},
+    {sku:"BIO ELECTRO 24 TABLETAS",dias:80,venta_sem:2.6,inv_M:371.7,rec:"Reducir corrida 35%",color:"a"},
+    {sku:"TUKOL-D JARABE ADULTO 125ML",dias:37,venta_sem:2.0,inv_M:120.9,rec:"Mantener plan actual",color:"g"},
+    {sku:"XL-3 XTRA ANTIGRIPAL 12 CAPS",dias:25,venta_sem:0.5,inv_M:12.4,rec:"Aumentar 20%",color:"g"},
+    {sku:"TEATRICAL PIEL COREANA",dias:25,venta_sem:0.4,inv_M:8.7,rec:"Aumentar 15%",color:"g"},
+  ]
+};
+
+// ── NAV ──
+const PAGES = {
+  dashboard:['Dashboard','s-dashboard'],skus:['SKUs en riesgo','s-skus'],
+  inv:['Inventario','s-inv'],promo:['Promociones','s-promo'],
+  sim:['Simulador','s-sim'],recs:['Recomendaciones','s-recs'],agente:['Agente IA','s-agente']
+};
+function goTo(id){
+  Object.values(PAGES).forEach(([,sid])=>{const e=document.getElementById(sid);if(e)e.classList.remove('active');});
+  const [name,sid]=PAGES[id];
+  document.getElementById(sid).classList.add('active');
+  document.getElementById('bc').innerHTML=`Genomma Lab / <span>${name}</span>`;
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>{if(b.getAttribute('onclick')===`goTo('${id}')`)b.classList.add('active');});
+  if(id==='inv')initInvCharts();
+  if(id==='promo')initPromoCharts();
+  if(id==='sim')initSimChart();
+}
+
+// ── RENDER TABLES ──
+function renderMainTable(){
+  const cols = ['Producto','Marca','Venta $M','Días cob.','Brecha%','Rot.','Estado'];
+  let html = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  D.topSkus.forEach(r=>{
+    const dc = r.dias_cob;
+    const dcColor = dc>90?'var(--red)':dc>60?'var(--amber)':'var(--green)';
+    const bp = r.brecha_pct;
+    const bpColor = Math.abs(bp)>20?'var(--red)':Math.abs(bp)>10?'var(--amber)':'var(--green)';
+    const tagMap={critico:'<span class="tag tr">Crítico</span>',riesgo:'<span class="tag ta">Riesgo</span>',sano:'<span class="tag tg">Sano</span>'};
+    html += `<tr><td class="s">${r.producto}</td><td><span class="tag tb">${r.marca}</span></td><td>$${r.venta_M}M</td>
+      <td style="color:${dcColor};font-weight:500">${dc}</td>
+      <td style="color:${bpColor}">${bp>0?'+':''}${bp.toFixed(1)}%</td>
+      <td>${r.rotacion.toFixed(3)}</td><td>${tagMap[r.estado]||''}</td></tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById('tblMain').innerHTML = html;
+}
+
+function renderSkuCards(){
+  // Destructores
+  let html = '';
+  D.destructores.forEach(r=>{
+    const sc = r.dscore;
+    html += `<div class="sku-card crit">
+      <div class="sku-hd"><div><div class="sku-nm">${r.producto}</div><div class="sku-ct">${r.marca} · Score destrucción ${sc}/100</div></div>
+        <span class="tag tr">Score: ${sc}</span></div>
+      <div class="sku-m">
+        <div class="sku-mi"><div class="sku-mk">Días cobertura</div><div class="sku-mv" style="color:var(--red)">${r.dias_cob}</div></div>
+        <div class="sku-mi"><div class="sku-mk">Brecha sel/sell</div><div class="sku-mv" style="color:var(--red)">${r.brecha_pct>0?'+':''}${r.brecha_pct.toFixed(1)}%</div></div>
+        <div class="sku-mi"><div class="sku-mk">Inventario</div><div class="sku-mv" style="color:var(--red)">$${r.inv_M}M</div></div>
+        <div class="sku-mi"><div class="sku-mk">Venta 12 sem</div><div class="sku-mv" style="color:var(--red)">$${r.venta_M}M</div></div>
+      </div>
+      <div class="score-row"><span class="score-lbl">Score destrucción</span>
+        <div class="score-trk"><div class="score-f" style="width:${sc}%;background:var(--red)"></div></div>
+        <span class="score-val" style="color:var(--red)">${sc}</span></div>
+      <div class="sku-rat">Cobertura de <strong>${r.dias_cob} días</strong> con venta de solo $${r.venta_M}M en 12 semanas. Brecha sellin/sellout de <strong>${r.brecha_pct>0?'+':''}${r.brecha_pct.toFixed(1)}%</strong> indica sobreinventario en canal. Rotación ${r.rotacion.toFixed(3)} — entre los más bajos del portafolio.</div>
+      <div class="act-tags"><span class="atag">Evaluar descontinuación</span><span class="atag">Liquidar inventario</span><span class="atag">Cancelar siguiente corrida</span></div>
+    </div>`;
+  });
+  document.getElementById('destCards').innerHTML = html;
+
+  // En riesgo
+  html = '';
+  D.enRiesgo.forEach(r=>{
+    html += `<div class="sku-card warn">
+      <div class="sku-hd"><div><div class="sku-nm">${r.producto}</div><div class="sku-ct">${r.marca} · ${r.dias_cob} días cobertura</div></div>
+        <span class="tag ta">Score: ${r.dscore}</span></div>
+      <div class="sku-m">
+        <div class="sku-mi"><div class="sku-mk">Días cobertura</div><div class="sku-mv" style="color:var(--amber)">${r.dias_cob}</div></div>
+        <div class="sku-mi"><div class="sku-mk">Brecha</div><div class="sku-mv" style="color:var(--amber)">${r.brecha_pct>0?'+':''}${r.brecha_pct.toFixed(1)}%</div></div>
+        <div class="sku-mi"><div class="sku-mk">Inventario</div><div class="sku-mv" style="color:var(--amber)">$${r.inv_M}M</div></div>
+        <div class="sku-mi"><div class="sku-mk">Venta 12 sem</div><div class="sku-mv" style="color:var(--amber)">$${r.venta_M}M</div></div>
+      </div>
+      <div class="act-tags"><span class="atag">Reducir corrida producción</span><span class="atag">Aumentar trade</span><span class="atag">Monitoreo semanal</span></div>
+    </div>`;
+  });
+  document.getElementById('riskCards').innerHTML = html;
+
+  // Sanos
+  html = '';
+  D.sanos.forEach(r=>{
+    html += `<div class="sku-card ok">
+      <div class="sku-hd"><div><div class="sku-nm">${r.producto}</div><div class="sku-ct">${r.marca} · ${r.dias_cob} días cobertura · rot. ${r.rotacion.toFixed(3)}</div></div>
+        <span class="tag tg">Escalar</span></div>
+      <div class="sku-m">
+        <div class="sku-mi"><div class="sku-mk">Días cobertura</div><div class="sku-mv" style="color:var(--green)">${r.dias_cob}</div></div>
+        <div class="sku-mi"><div class="sku-mk">Rotación</div><div class="sku-mv" style="color:var(--green)">${r.rotacion.toFixed(3)}</div></div>
+        <div class="sku-mi"><div class="sku-mk">Venta 12 sem</div><div class="sku-mv" style="color:var(--green)">$${r.venta_M}M</div></div>
+        <div class="sku-mi"><div class="sku-mk">Estado</div><div class="sku-mv" style="color:var(--green)">Sano</div></div>
+      </div>
+      <div class="act-tags"><span class="atag">Aumentar inversión trade</span><span class="atag">Escalar producción</span><span class="atag">Ampliar distribución</span></div>
+    </div>`;
+  });
+  document.getElementById('okCards').innerHTML = html;
+}
+
+function renderInvBars(){
+  const max = 450;
+  document.getElementById('invBars').innerHTML = D.invBars.map(({n,d})=>{
+    const c = d>90?'var(--red)':d>60?'var(--amber)':'var(--green)';
+    const pct = Math.min(d/max*100,100);
+    return `<div class="inv-row"><div class="inv-lbl">${n}</div>
+      <div class="inv-trk"><div class="inv-f" style="width:${pct}%;background:${c}"></div></div>
+      <div class="inv-val" style="color:${c};font-family:var(--fm);font-size:11px">${d}d</div></div>`;
+  }).join('');
+}
+
+function renderProdRows(){
+  const cmap = {r:'var(--red)',a:'var(--amber)',g:'var(--green)'};
+  document.getElementById('prodRows').innerHTML = D.prodRows.map(r=>`
+    <div class="prod-row">
+      <span style="color:var(--ink);font-weight:500">${r.sku}</span>
+      <span style="color:${cmap[r.color]};font-weight:500">${r.dias} días</span>
+      <span>$${r.venta_sem}M</span>
+      <span>$${r.inv_M}M</span>
+      <span style="color:${cmap[r.color]};font-weight:500">${r.rec}</span>
+    </div>`).join('');
+}
+
+function renderRecs(){
+  const recs = [
+    {n:'01',sku:'Descontinuar SKUs CICATRICURE con >200 días de cobertura',det:'Porcelana Serum (413d), Crema Antimanchas (306d), Contorno Ojos (241d) y Serum Antiarrugas (293d) acumulan $165M en inventario con ventas de <$1M c/u en 12 semanas. Inventario en canal 30–54% superior al sellout. Acción: cancelar corridas, liquidar a precio reducido.',meta:[{cls:'tr',txt:'Urgente'}],impact:'~$165M',impactLbl:'inventario a liberar'},
+    {n:'02',sku:'Reducir producción de NEXT MINI y NEXT FWD en 60%',det:'108 y 107 días de cobertura respectivamente. Juntos tienen $510M en inventario con venta combinada de $24M en 12 semanas. Reducir siguiente corrida para recuperar capital sin afectar servicio.',meta:[{cls:'tr',txt:'Urgente'}],impact:'~$300M',impactLbl:'capital a recuperar'},
+    {n:'03',sku:'Revisar portafolio ALLIVIAX (156–180 días cobertura)',det:'3 presentaciones de ALLIVIAX con cobertura de 156 a 180 días y $410M de inventario combinado. Bajo sellout en todos. Evaluar si mantener la marca o reducir drásticamente presentaciones.',meta:[{cls:'tr',txt:'Urgente'}],impact:'~$410M',impactLbl:'inventario en riesgo'},
+    {n:'04',sku:'Escalar inversión en TUKOL-D ADULTO 125ML y 0% AZUCAR',det:'37 y 43 días de cobertura, rotación >0.16 — los mejores indicadores del portafolio de Tos/Gripe. Venta combinada $32M en 12 semanas. Aumentar producción y trade en farmacia y autoservicio.',meta:[{cls:'tg',txt:'Escalar'}],impact:'+$12M',impactLbl:'ingreso incremental est.'},
+    {n:'05',sku:'Priorizar XL-3 VR 24 TAB sobre XL-3 XTRA 12 CAP en trade',det:'XL-3 VR tiene 48 días de cobertura (sano) vs 89 días de XTRA (riesgo). Mismo canal, misma marca. Redirigir presupuesto trade de XTRA hacia VR para optimizar rotación y reducir el sobreinventario de XTRA.',meta:[{cls:'ta',txt:'Esta semana'}],impact:'$120M',impactLbl:'inv. XTRA a reducir'},
+    {n:'06',sku:'Aumentar distribución de TEATRICAL PIEL COREANA',det:'Solo 25 días de cobertura con rotación 0.283 — mejor del portafolio de Dermatología. Venta $4.8M en 12 semanas. Ampliar presencia en cadenas donde aún no está listado.',meta:[{cls:'tg',txt:'Oportunidad'}],impact:'+$5M',impactLbl:'ingreso incremental est.'},
+    {n:'07',sku:'Cancelar o rediseñar SUEROX COCO PIÑA (184 días cobertura)',det:'Brecha sellin/sellout de +168% — señal de sobreinventario severo en canal. Solo $0.7M en venta en 12 semanas con $16.4M en inventario. El sabor no tiene demanda suficiente frente al resto del portafolio SUEROX.',meta:[{cls:'tr',txt:'Urgente'}],impact:'$16M',impactLbl:'inv. a liquidar'},
+    {n:'08',sku:'Revisar TUKOL HEDERA JARABE 120ML (202 días cobertura)',det:'202 días de cobertura con $137M en inventario. Nuevo en portafolio pero con demanda muy baja. Evaluar si el producto necesita mayor inversión en lanzamiento o si es un error de producción.',meta:[{cls:'ta',txt:'30 días'}],impact:'$137M',impactLbl:'inv. en riesgo'},
+  ];
+  document.getElementById('recsCard').innerHTML = `
+    <div class="card-t">Decisiones prioritarias</div>
+    <div class="card-s">Basadas en datos reales · mayor impacto financiero primero</div>
+    ${recs.map(r=>`<div class="rec-item">
+      <div class="rec-num">${r.n}</div>
+      <div class="rec-body">
+        <div class="rec-sku">${r.sku}</div>
+        <div class="rec-det">${r.det}</div>
+        <div class="rec-meta">${r.meta.map(m=>`<span class="tag ${m.cls}">${m.txt}</span>`).join('')}</div>
+      </div>
+      <div class="rec-right"><div class="rec-impact" style="color:var(--green)">${r.impact}</div>
+        <div style="font-family:var(--fm);font-size:10px;color:var(--ink3)">${r.impactLbl}</div></div>
+    </div>`).join('')}`;
+}
+
+// ── CHARTS ──
+let ci = {};
+function initMain(){
+  if(ci.m) return; ci.m = 1;
+  new Chart(document.getElementById('cMain'),{type:'line',data:{labels:D.weekly.labels,datasets:[
+    {label:'Sellout',data:D.weekly.sellout,borderColor:'#1a4d8a',backgroundColor:'rgba(26,77,138,.06)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#1a4d8a'},
+    {label:'Sellin',data:D.weekly.sellin,borderColor:'#1a6b3a',backgroundColor:'rgba(26,107,58,.06)',tension:.4,fill:true,pointRadius:3,pointBackgroundColor:'#1a6b3a'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:10}}},y:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+  new Chart(document.getElementById('cDona'),{type:'doughnut',data:{labels:['Sanos','En riesgo','Críticos'],datasets:[{data:[76,86,150],backgroundColor:['#1a6b3a','#b7590a','#c0392b'],borderWidth:0,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+  new Chart(document.getElementById('cCli'),{type:'bar',data:{labels:D.clients.labels,datasets:[{data:D.clients.values,backgroundColor:'rgba(26,77,138,.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:9}}},y:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+  new Chart(document.getElementById('cBrand'),{type:'bar',data:{labels:D.brands.labels,datasets:[{data:D.brands.values,backgroundColor:'rgba(26,107,58,.7)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:9}}},y:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+}
+
+function initInvCharts(){
+  renderInvBars();
+  renderProdRows();
+  if(ci.inv) return; ci.inv = 1;
+  new Chart(document.getElementById('cInv'),{type:'bar',data:{labels:D.weekly.labels,datasets:[
+    {label:'Sellout',data:D.weekly.sellout,backgroundColor:'rgba(26,77,138,.65)'},
+    {label:'Sellin',data:D.weekly.sellin,backgroundColor:'rgba(26,107,58,.65)'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:10}}},y:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+}
+
+function initPromoCharts(){
+  if(ci.pr) return; ci.pr = 1;
+  new Chart(document.getElementById('cCanal'),{type:'bar',indexAxis:'y',data:{labels:['Farmacia','Autoservicio','E-commerce','Club','Conv.'],datasets:[{data:[3.1,2.8,2.4,1.9,1.4],backgroundColor:['#1a6b3a','#1a6b3a','#b7590a','#b7590a','#c0392b'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>v+'×'},grid:{color:'rgba(0,0,0,.04)'}},y:{ticks:{color:'#4a4a45',font:{size:10}}}}}});
+  new Chart(document.getElementById('cMec'),{type:'bar',indexAxis:'y',data:{labels:['2×1','Precio esp.','Desc. %','Regalo','Exhibidor'],datasets:[{data:[3.6,2.4,2.1,1.6,1.1],backgroundColor:['#1a6b3a','#1a6b3a','#b7590a','#b7590a','#c0392b'],borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>v+'×'},grid:{color:'rgba(0,0,0,.04)'}},y:{ticks:{color:'#4a4a45',font:{size:10}}}}}});
+}
+
+let simChart = null;
+function initSimChart(){
+  if(simChart) return;
+  simChart = new Chart(document.getElementById('cSim'),{type:'bar',data:{labels:['Base real','Proyectado'],datasets:[{data:[1009,1081],backgroundColor:['rgba(26,77,138,.45)','rgba(26,107,58,.7)'],borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9a92',font:{size:11}}},y:{ticks:{color:'#9a9a92',font:{size:10},callback:v=>'$'+v+'M'},grid:{color:'rgba(0,0,0,.04)'}}}}});
+}
+
+function upSim(){
+  const inv=+document.getElementById('sI').value;
+  const desc=+document.getElementById('sD').value;
+  const redInv=+document.getElementById('sR').value;
+  const price=+document.getElementById('sPr').value;
+  const elast=+document.getElementById('sE').value;
+  document.getElementById('sIV').textContent='$'+inv+'M';
+  document.getElementById('sDV').textContent=desc+'%';
+  document.getElementById('sRV').textContent=redInv+'%';
+  document.getElementById('sPrV').textContent=price;
+  document.getElementById('sEV').textContent=elast.toFixed(1);
+  const base=1009;
+  const rev=+(base+(inv/15)*0.8*elast*12+(price-100)*(-elast/100)*base+desc*0.5).toFixed(0);
+  const delta=rev-base;
+  const roi=inv>0?+(delta/inv).toFixed(1):0;
+  const invLib=+(12351*redInv/100).toFixed(0);
+  const skuCrit=Math.round(150*(1-redInv/100*0.7));
+  const val=+(delta-inv).toFixed(0);
+  document.getElementById('sRev').textContent='$'+rev+'M';
+  document.getElementById('sDelta').textContent=(delta>=0?'+':'')+delta+'M';
+  document.getElementById('sROI').textContent=Math.max(0,roi).toFixed(1)+'×';
+  document.getElementById('sInvLib').textContent='$'+invLib+'M';
+  document.getElementById('sSkuC').textContent=skuCrit;
+  const ve=document.getElementById('sVal');
+  ve.textContent=(val>=0?'+':'')+val+'M';
+  ve.className='sv '+(val>=0?'up':'dn');
+  if(simChart){simChart.data.datasets[0].data=[base,rev];simChart.update();}
+}
+
+function loadSc(v,btn){
+  document.querySelectorAll('.sc-pill').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const sets={agresivo:{i:45,d:20,r:40,pr:98,e:1.8},conservador:{i:8,d:5,r:10,pr:102,e:1.2},disc:{i:12,d:8,r:50,pr:101,e:1.4},custom:{i:15,d:12,r:20,pr:100,e:1.4}};
+  const s=sets[v]||sets.custom;
+  document.getElementById('sI').value=s.i;
+  document.getElementById('sD').value=s.d;
+  document.getElementById('sR').value=s.r;
+  document.getElementById('sPr').value=s.pr;
+  document.getElementById('sE').value=s.e;
+  upSim();
+}
+
+// ── AI AGENT ──
+const SYSTEM = `Eres el agente de Revenue Intelligence de Genomma Lab. Tienes acceso a datos REALES del portafolio 2026 (semanas 1–12, 549,232 registros, 20 clientes, 64 marcas).
+
+DATOS REALES 2026 (semanas 1–12):
+- Sellout total: $1,009M MXN
+- Sellin total: $835M MXN  
+- Brecha global sellin/sellout: −17.3% (sellout supera al sellin — señal de buena demanda pero con riesgo de desabasto en algunos)
+- SKUs con venta >$500k: 312 totales → 150 críticos (>90d cob) · 86 en riesgo (60-90d) · 76 sanos (<60d)
+
+TOP CLIENTES POR SELLOUT:
+- Nadro: $216M (mayor cliente, principalmente farmacia independiente)
+- Wal-Mart de México: $231M (combinando ambas ocurrencias)
+- Farmacias Del Ahorro: $117M
+- OXXO: $77M
+- Grupo Soriana: $70M
+- Grupo Chedraui: $63M
+- Grupo Benavides: $50M
+- Sam's Club: $43M
+
+TOP MARCAS POR SELLOUT:
+- SUEROX: $110M — pero con problemas en sabores no core (COCO PIÑA tiene 184 días cobertura)
+- XL-3: $94M — XTRA 12 CAP con 89 días cobertura, VR 24 TAB con 48 días (sano)
+- NOVAMIL: $89M — variante RICE sana (57d), AE1 800G en riesgo (80d)
+- TUKOL: $76M — Adulto 125ML sano (37d), Hedera en crisis (202d)
+- NIKZON: $36M — ambas presentaciones en riesgo/crítico (75-92d)
+- CICATRICURE: $29M — múltiples SKUs con cobertura de 241 a 413 días
+
+SKUs QUE DESTRUYEN VALOR MÁS (score compuesto = días cobertura + brecha + bajo sellout):
+1. CICATRICURE PORCELANA SERUM PEELING FACIAL: 413 días, brecha +54%, inv $35M, venta $0.6M/12sem — DESCONTINUAR
+2. CICATRICURE CREMA ANTIMANCHAS 50GR: 306 días, brecha +47%, inv $58M, venta $1.3M — DESCONTINUAR
+3. CICATRICURE CONTORNO OJOS: 241 días, brecha +38%, inv $37M, venta $1.1M — DESCONTINUAR
+4. TUKOL HEDERA JARABE 120ML: 202 días, inv $137M, venta $4.9M — REDUCIR URGENTE
+5. ALLIVIAX 10 TAB: 180 días, inv $139M, venta $5.3M — REVISAR
+6. NEXT MINI 10 TABLETAS: 108 días, inv $348M, venta $21.4M — REDUCIR CORRIDA 60%
+7. NEXT FWD 24 TABLETAS: 107 días, inv $162M, venta $10.5M — REDUCIR CORRIDA
+
+SKUs SANOS (escalar):
+- TUKOL-D ADULTO 125ML: 37 días, rot 0.188, venta $23.5M — ESCALAR
+- XL-3 VR 24 TABLETAS: 48 días, venta $30.9M — ESCALAR
+- TEATRICAL PIEL COREANA: 25 días, rot 0.283 — ESCALAR
+- MEDICASP SHAMPOO 400ML: 38 días, venta $5.3M — ESCALAR
+
+DATOS FALTANTES (dummies en el módulo de promociones):
+- No hay datos de costo/margen por SKU en los archivos
+- No hay datos de promociones (inversión, mecanismo, ROI)
+- No hay segmentación de canal por registro (solo nombre de cliente)
+
+Tu rol: asesor experto en Revenue Management para Genomma Lab. Das respuestas concretas, accionables y cuantificadas con los datos reales. Cuando no tienes un dato exacto, lo señalas. Máximo 280 palabras por respuesta. Termina siempre con un próximo paso claro.`;
+
+let history = [], isSending = false;
+function appendMsg(role,html,typing=false){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg'+(role==='user'?' usr':'');
+  const av=role==='user'?`<div class="av us">Tú</div>`:`<div class="av ag">GL</div>`;
+  d.innerHTML=av+`<div class="bubble"${typing?` id="tbubble"`:``}>${html}</div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+  return d;
+}
+function md(t){
+  return t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>');
+}
+async function doSend(){
+  if(isSending)return;
+  const inp=document.getElementById('chatIn');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';isSending=true;
+  document.getElementById('sendBtn').disabled=true;
+  appendMsg('user',txt);
+  const td=appendMsg('agent','<div class="tdots"><span></span><span></span><span></span></div>',true);
+  try{
+    const msgs=history.concat([{role:'user',content:txt}]);
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:msgs})});
+    if(!r.ok)throw new Error('API '+r.status);
+    const data=await r.json();
+    const reply=data.content.map(b=>b.text||'').join('');
+    history.push({role:'user',content:txt},{role:'assistant',content:reply});
+    td.remove();appendMsg('agent',md(reply));
+  }catch(e){
+    td.remove();appendMsg('agent','<span style="color:var(--red)">Error al conectar con el agente. Verifica tu conexión.</span>');
+  }
+  isSending=false;document.getElementById('sendBtn').disabled=false;
+  document.getElementById('chatMsgs').scrollTop=99999;
+}
+function sendQ(q){goTo('agente');document.getElementById('chatIn').value=q;setTimeout(doSend,150);}
+
+// ── INIT ──
+initMain();
+renderMainTable();
+renderSkuCards();
+renderRecs();
+</script>
+</body>
+</html>
